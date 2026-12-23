@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798034326992,
+      "tag": "0000_create_finance_tables",
+      "breakpoints": true
+    }
+  ]
+}
