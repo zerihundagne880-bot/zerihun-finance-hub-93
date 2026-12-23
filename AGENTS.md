@@ -45,3 +45,8 @@ Common findings:
   handler.
 - Component defined inside a component: move it to module level.
 - File over 600 lines: move a component, hook or helper into its own file.
+
+## Architecture
+
+- Money maths (totals, budgets, trends, formatting) lives as pure functions in `src/lib/finance.ts`, tested in `src/test/finance.test.ts`; screens only display its results, so the numbers stay consistent everywhere.
+- Theme is the `dark` class on `<html>`, set before paint by `THEME_SCRIPT`; style both themes with tokens from `src/styles.css`, never per-component colors.
