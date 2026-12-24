@@ -79,6 +79,7 @@
   --color-primary-glow: var(--primary-glow);
   --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Bricolage Grotesque", "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-google: "Google Sans", "Figtree", ui-sans-serif, system-ui, sans-serif;
   --shadow-glow: var(--shadow-glow-value);
   --shadow-soft: var(--shadow-soft-value);
 }

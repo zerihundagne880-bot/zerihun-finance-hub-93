@@ -95,14 +95,61 @@ export function budgetStatuses(budgets: Budget[], monthTransactions: Transaction
   });
 }
 
+/** The month `by` months after `month` (YYYY-MM); negative goes back. */
+export function shiftMonth(month: string, by: number): string {
+  const [yearText = "", monthText = ""] = month.split("-");
+  const index = Number(yearText) * 12 + Number(monthText) - 1 + by;
+  return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, "0")}`;
+}
+
 /** The `count` months ending at `month` (YYYY-MM), oldest first. */
 export function lastMonths(month: string, count: number): string[] {
+  return Array.from({ length: count }, (_, i) => shiftMonth(month, i - (count - 1)));
+}
+
+/** First day of the month and first day of the next one, for date-range queries. */
+export function monthRange(month: string) {
+  return { from: `${month}-01`, to: `${shiftMonth(month, 1)}-01` };
+}
+
+const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "2026-12" as "Dec 2026", or "Dec" when short. */
+export function monthLabel(month: string, short = false): string {
   const [yearText = "", monthText = ""] = month.split("-");
-  const start = Number(yearText) * 12 + Number(monthText) - 1;
-  return Array.from({ length: count }, (_, i) => {
-    const index = start - (count - 1 - i);
-    return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, "0")}`;
-  });
+  const name = MONTH_NAMES[Number(monthText) - 1] ?? month;
+  return short ? name : `${name} ${yearText}`;
+}
+
+export function toTransactionType(value: string): TransactionType {
+  return value === "income" ? "income" : "expense";
+}
+
+/** A total the database already summed for one month, type and category. */
+export interface CategoryTotal {
+  month: string;
+  type: TransactionType;
+  category: string;
+  total: number;
+}
+
+/** Summed totals as transactions, so the same maths works on them. */
+export function totalsAsTransactions(totals: CategoryTotal[]): Transaction[] {
+  return totals.map((t) => ({
+    id: `${t.month}-${t.type}-${t.category}`,
+    type: t.type,
+    amount: t.total,
+    category: t.category,
+    note: "",
+    date: `${t.month}-01`,
+  }));
+}
+
+/** Each expense category with its share of all expenses, largest first. */
+export function categoryShares(transactions: Transaction[]) {
+  const categories = expensesByCategory(transactions);
+  const all = categories.reduce((sum, c) => sum + c.total, 0);
+  return categories.map((c) => ({ ...c, percent: all > 0 ? (c.total / all) * 100 : 0 }));
 }
 
 /** Income and expense totals for each of the given months. */

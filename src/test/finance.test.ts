@@ -2,12 +2,17 @@ import { describe, expect, it } from "vitest";
 
 import {
   budgetStatuses,
+  categoryShares,
   expensesByCategory,
   formatMoney,
   inMonth,
   lastMonths,
+  monthLabel,
+  monthRange,
   monthlyTrend,
+  shiftMonth,
   summarize,
+  totalsAsTransactions,
   type Transaction,
 } from "@/lib/finance";
 
@@ -71,5 +76,29 @@ describe("finance", () => {
     expect(formatMoney(14000)).toBe("Br 14,000.00");
     expect(formatMoney(-500.5)).toBe("-Br 500.50");
     expect(formatMoney(12, "USD")).toBe("$ 12.00");
+  });
+
+  it("a month's date range ends on the first day of the next month", () => {
+    expect(monthRange("2026-12")).toEqual({ from: "2026-12-01", to: "2027-01-01" });
+    expect(shiftMonth("2027-01", -1)).toBe("2026-12");
+    expect(monthLabel("2026-12")).toBe("Dec 2026");
+  });
+
+  it("totals summed by the database give the same balance as single transactions", () => {
+    const totals = totalsAsTransactions([
+      { month: "2026-12", type: "income", category: "Salary", total: 20000 },
+      { month: "2026-12", type: "expense", category: "Food", total: 4500 },
+      { month: "2026-12", type: "expense", category: "Transport", total: 1500 },
+    ]);
+    expect(summarize(inMonth(totals, "2026-12"))).toEqual(
+      summarize(inMonth(transactions, "2026-12")),
+    );
+  });
+
+  it("gives each category its share of all expenses", () => {
+    expect(categoryShares(inMonth(transactions, "2026-12"))).toEqual([
+      { category: "Food", total: 4500, percent: 75 },
+      { category: "Transport", total: 1500, percent: 25 },
+    ]);
   });
 });

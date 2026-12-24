@@ -8,6 +8,13 @@
       "when": 1798034326992,
       "tag": "0000_create_finance_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798080883651,
+      "tag": "0001_create_chat_messages",
+      "breakpoints": true
     }
   ]
 }
