@@ -35,7 +35,7 @@ export function RouteNotFound() {
     <div className="mx-auto max-w-md px-4 py-16 text-center">
       <h1 className="text-xl font-semibold">Page not found</h1>
       <Button asChild className="mt-6 h-11 rounded-xl px-6">
-        <Link to="/dashboard">Go to your dashboard</Link>
+        <Link to="/">Go home</Link>
       </Button>
     </div>
   );
