@@ -33,10 +33,13 @@ function ForgotPasswordPage() {
       const { error: failure } = await supabase.auth.resetPasswordForEmail(parsed.data, {
         redirectTo: `${window.location.origin}/reset-password`,
       });
-      if (failure?.status === 429) setError("Too many requests. Wait a few minutes, then try again.");
-      else if (failure) setError("We could not send the email. Check your connection and try again.");
-      // The same answer whether or not the address has an account, so nobody can use this
-      // page to find out who is registered.
+      const status = failure?.status ?? 0;
+      if (status === 429) setError("Too many requests. Wait a few minutes, then try again.");
+      // Only a lost connection or a server fault is reported. Every other refusal (an
+      // address that cannot receive email, for one) gets the same answer as success, so
+      // nobody can use this page to find out who is registered.
+      else if (failure && (status === 0 || status >= 500))
+        setError("We could not send the email. Check your connection and try again.");
       else setSentTo(parsed.data);
     } finally {
       setBusy(false);
