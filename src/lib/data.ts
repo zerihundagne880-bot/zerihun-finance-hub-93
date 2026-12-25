@@ -1,4 +1,4 @@
-import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
+import { infiniteQueryOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -226,4 +226,13 @@ export async function deleteBudget(id: string): Promise<void> {
 export async function clearChat(userId: string): Promise<void> {
   const { error } = await supabase.from("chat_messages").delete().eq("user_id", userId);
   fail(error);
+}
+
+/** After a change to transactions or budgets, reload every figure that depends on them. */
+export async function refreshMoney(queryClient: QueryClient): Promise<void> {
+  await Promise.all(
+    [["transactions"], ["totals"], ["all-time"], ["budgets"]].map((queryKey) =>
+      queryClient.invalidateQueries({ queryKey }),
+    ),
+  );
 }

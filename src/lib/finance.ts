@@ -156,3 +156,19 @@ export function categoryShares(transactions: Transaction[]) {
 export function monthlyTrend(transactions: Transaction[], months: string[]) {
   return months.map((month) => ({ month, ...summarize(inMonth(transactions, month)) }));
 }
+
+function pad(n: number): string {
+  return String(n).padStart(2, "0");
+}
+
+/** A date as the calendar day it is where the person is, YYYY-MM-DD. */
+export function toDateString(date: Date): string {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** "2026-12-25" as "25 Dec 2026". */
+export function dayLabel(date: string): string {
+  const [yearText = "", monthText = "", dayText = ""] = date.split("-");
+  const name = MONTH_NAMES[Number(monthText) - 1];
+  return name ? `${Number(dayText)} ${name} ${yearText}` : date;
+}

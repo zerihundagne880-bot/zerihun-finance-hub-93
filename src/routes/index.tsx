@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowDownRight,
@@ -14,6 +15,7 @@ import {
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { sessionQuery } from "@/lib/data";
 import { formatMoney } from "@/lib/finance";
 
 const DESCRIPTION =
@@ -122,6 +124,8 @@ function PreviewCard() {
 }
 
 function Index() {
+  // Read after the page loads: the session is kept in the browser.
+  const { data: session } = useQuery(sessionQuery);
   return (
     <div className="min-h-screen bg-page-glow">
       <header className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 py-4 sm:px-6">
@@ -129,7 +133,7 @@ function Index() {
         <div className="flex shrink-0 items-center gap-1">
           <ThemeToggle />
           <Button asChild variant="ghost" size="lg" className="px-3">
-            <Link to="/auth">Sign in</Link>
+            {session ? <Link to="/dashboard">Dashboard</Link> : <Link to="/auth">Sign in</Link>}
           </Button>
         </div>
       </header>
