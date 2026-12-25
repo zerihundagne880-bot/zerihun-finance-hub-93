@@ -1,6 +1,7 @@
 import { infiniteQueryOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
+import { isRecovery } from "@/lib/password-reset";
 import {
   monthRange,
   summarize,
@@ -57,6 +58,17 @@ interface TransactionRecord {
 function toTransaction(row: TransactionRecord): Transaction {
   return { ...row, type: toTransactionType(row.type), amount: row.amount };
 }
+
+/** Whether this tab may set a new password: opened from a reset email and still signed in by it. */
+export const recoveryQuery = queryOptions({
+  queryKey: ["recovery"],
+  queryFn: async () => {
+    const { data } = await supabase.auth.getSession();
+    return data.session !== null && isRecovery();
+  },
+  staleTime: 0,
+  gcTime: 0,
+});
 
 export const sessionQuery = queryOptions({
   queryKey: ["session"],

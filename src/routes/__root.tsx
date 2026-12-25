@@ -15,6 +15,10 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { THEME_SCRIPT } from "@/components/theme-toggle";
 import { supabase } from "@/integrations/supabase/client";
+import { endRecovery, markRecovery, noteRecoveryLink } from "@/lib/password-reset";
+
+// Before anything else reads the address: remember that this tab came from a reset email.
+noteRecoveryLink();
 
 function NotFoundComponent() {
   return (
@@ -138,6 +142,12 @@ function RootComponent() {
   // The one place that reacts to signing in or out; pages read the session, never subscribe.
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") {
+        markRecovery();
+        void queryClient.invalidateQueries({ queryKey: ["recovery"] });
+        return;
+      }
+      if (event === "SIGNED_OUT") endRecovery();
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();
       if (event !== "SIGNED_OUT") queryClient.invalidateQueries();

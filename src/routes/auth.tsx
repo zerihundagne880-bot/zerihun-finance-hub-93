@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
 import { sessionQuery } from "@/lib/data";
+import { emailRule, passwordRule } from "@/lib/password-reset";
 import { cn } from "@/lib/utils";
 
 const DESCRIPTION = "Sign in or create your ZERIHUN AI FINANCE account.";
@@ -34,8 +35,8 @@ export const Route = createFileRoute("/auth")({
 
 const credentials = z.object({
   name: z.string().trim().min(2, "Enter your name").max(80),
-  email: z.string().trim().email("Enter a valid email address").max(255),
-  password: z.string().min(8, "Use at least 8 characters").max(72),
+  email: emailRule,
+  password: passwordRule,
 });
 
 function GoogleLogo() {
@@ -163,7 +164,14 @@ function AuthPage() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="password">Password</Label>
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor="password">Password</Label>
+              {!signup && (
+                <Link to="/forgot-password" className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+                  Forgot password?
+                </Link>
+              )}
+            </div>
             <Input
               id="password"
               name="password"
