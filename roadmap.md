@@ -1,14 +1,7 @@
 # Roadmap
 
-Open tasks (data is stored in Lovable Cloud):
+No open tasks.
 
-- [ ] Working registration, login and logout (with a saved name, unless they answer otherwise)
-- [ ] Add, edit and delete income and expenses
-- [ ] Dashboard: total income, expenses and balance
-- [ ] Monthly budgets per category with warnings
-- [ ] Transaction history with search and filters
-- [ ] Reports and charts
-- [ ] AI financial assistant: one chat that uses the user's own numbers
-- [ ] Assistant messages saved to the user's account, shown on any phone they sign in on
+Done: design in dark and light themes, welcome page, registration / login / logout (email, Google, Lovable) with a saved name, dashboard totals, add / edit / delete income and expenses, monthly budgets with warnings, transaction history with search and filters, reports and charts, AI assistant with one chat saved to the account.
 
-Done: design in dark and light themes, welcome page, sign-in screen layout, money calculations with tests.
+Ideas not asked for yet: password reset by email.

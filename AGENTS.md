@@ -50,3 +50,6 @@ Common findings:
 
 - Money maths (totals, budgets, trends, formatting) lives as pure functions in `src/lib/finance.ts`, tested in `src/test/finance.test.ts`; screens only display its results, so the numbers stay consistent everywhere.
 - Theme is the `dark` class on `<html>`, set before paint by `THEME_SCRIPT`; style both themes with tokens from `src/styles.css`, never per-component colors.
+- Signed-in pages live under `src/routes/_authenticated/`; its `route.tsx` checks the session in the browser and gives every page `user` and `today` through route context, so pages never read the clock or the session themselves.
+- Reads and writes of a person's data go through `src/lib/data.ts` (query options and save functions); after a change call `refreshMoney` so every total reloads.
+- The assistant composer is a plain form, not AI Elements' `PromptInput`: that file fails this project's lint rules, which must not be switched off.
