@@ -51,6 +51,10 @@ function check(error: { message: string } | null): void {
   if (error) throw new Error(error.message);
 }
 
+function list(lines: string[]): string {
+  return lines.length > 0 ? lines.join("\n") : "- none recorded";
+}
+
 /** The caller's own numbers as text for the assistant, worked out with the app's money maths. */
 export async function financeSummary(supabase: UserClient, today: string): Promise<string> {
   const month = monthOf(today);
@@ -77,22 +81,21 @@ export async function financeSummary(supabase: UserClient, today: string): Promi
       month: row.month,
       type: toTransactionType(row.type),
       category: row.category,
-      total: Number(row.total),
+      total: row.total,
     })),
   );
   const thisMonth = inMonth(summed, month);
   const now = summarize(thisMonth);
   const all = summarize(
     totalsAsTransactions([
-      { month: "", type: "income", category: "", total: Number(allTime.data?.[0]?.income ?? 0) },
-      { month: "", type: "expense", category: "", total: Number(allTime.data?.[0]?.expenses ?? 0) },
+      { month: "", type: "income", category: "", total: allTime.data?.[0]?.income ?? 0 },
+      { month: "", type: "expense", category: "", total: allTime.data?.[0]?.expenses ?? 0 },
     ]),
   );
   const statuses = budgetStatuses(
-    (budgets.data ?? []).map((b) => ({ category: b.category, limit: Number(b.limit_amount) })),
+    (budgets.data ?? []).map((b) => ({ category: b.category, limit: b.limit_amount })),
     thisMonth,
   );
-  const list = (lines: string[]) => (lines.length > 0 ? lines.join("\n") : "- none recorded");
 
   return [
     `Today is ${today}. All amounts are in Ethiopian Birr (Br).`,
@@ -119,7 +122,7 @@ export async function financeSummary(supabase: UserClient, today: string): Promi
     list(
       (recent.data ?? []).map(
         (t) =>
-          `- ${t.date} ${t.type} ${t.category} ${formatMoney(Number(t.amount))}${t.note ? ` (${t.note})` : ""}`,
+          `- ${t.date} ${t.type} ${t.category} ${formatMoney(t.amount)}${t.note ? ` (${t.note})` : ""}`,
       ),
     ),
   ].join("\n");

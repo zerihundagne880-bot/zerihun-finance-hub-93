@@ -55,7 +55,7 @@ interface TransactionRecord {
 }
 
 function toTransaction(row: TransactionRecord): Transaction {
-  return { ...row, type: toTransactionType(row.type), amount: Number(row.amount) };
+  return { ...row, type: toTransactionType(row.type), amount: row.amount };
 }
 
 export const sessionQuery = queryOptions({
@@ -91,7 +91,7 @@ export function totalsQuery(fromMonth: string, toMonth: string) {
           month: row.month,
           type: toTransactionType(row.type),
           category: row.category,
-          total: Number(row.total),
+          total: row.total,
         })),
       );
     },
@@ -106,8 +106,8 @@ export const allTimeQuery = queryOptions({
     const row = data?.[0];
     return summarize(
       totalsAsTransactions([
-        { month: "", type: "income", category: "", total: Number(row?.income ?? 0) },
-        { month: "", type: "expense", category: "", total: Number(row?.expenses ?? 0) },
+        { month: "", type: "income", category: "", total: row?.income ?? 0 },
+        { month: "", type: "expense", category: "", total: row?.expenses ?? 0 },
       ]),
     );
   },
@@ -124,7 +124,7 @@ export const budgetsQuery = queryOptions({
     return (data ?? []).map((row) => ({
       id: row.id,
       category: row.category,
-      limit: Number(row.limit_amount),
+      limit: row.limit_amount,
     }));
   },
 });
